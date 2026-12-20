@@ -105,9 +105,9 @@ function createApp() {
     message: { success: false, message: 'Too many verification requests. Try again later.' }
   });
 
-  app.get('/health', (_req, res) => res.json({ success: true, status: 'ok' }));
+  app.get('/captcha/health', (_req, res) => res.json({ success: true, status: 'ok' }));
 
-  app.get('/api/captcha', createLimiter, (_req, res, next) => {
+  app.get('/captcha/api', createLimiter, (_req, res, next) => {
     try {
       const id = crypto.randomUUID();
       const captcha = svgCaptcha.create({
@@ -134,7 +134,7 @@ function createApp() {
     }
   });
 
-  app.post('/api/captcha/verify', verifyLimiter, (req, res) => {
+  app.post('/captcha/api/verify', verifyLimiter, (req, res) => {
     const captchaId = typeof req.body?.captchaId === 'string' ? req.body.captchaId.trim() : '';
     const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
     if (!captchaId || !answer || answer.length > 32) {
