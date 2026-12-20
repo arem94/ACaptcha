@@ -22,7 +22,7 @@ The API listens on port `3000` by default. Configure it with environment variabl
 ### Create a CAPTCHA
 
 ```http
-GET /api/captcha
+GET /captcha/api
 ```
 
 Example response:
@@ -47,7 +47,7 @@ The answer is never returned by the API.
 ### Verify a CAPTCHA
 
 ```http
-POST /api/captcha/verify
+POST /captcha/api/verify
 Content-Type: application/json
 ```
 
@@ -56,7 +56,7 @@ Request body:
 ```json
 {
   "captchaId": "UUID_FROM_CREATE_RESPONSE",
-  "answer": "123456"
+  "answer": "1234"
 }
 ```
 
@@ -76,7 +76,7 @@ A CAPTCHA is single-use: after successful verification, its ID cannot be used ag
 ### Health check
 
 ```http
-GET /health
+GET /captcha/health
 ```
 
 ## Configuration
@@ -85,11 +85,14 @@ GET /health
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP port |
 | `HOST` | `0.0.0.0` | Bind address |
+| `CAPTCHA_LENGTH` | `6` | Number of numeric characters (4–12) |
 | `CAPTCHA_TTL_SECONDS` | `180` | CAPTCHA lifetime |
 | `CAPTCHA_MAX_ATTEMPTS` | `5` | Maximum incorrect answers |
 | `CAPTCHA_MAX_ACTIVE` | `10000` | Maximum active CAPTCHA records |
 | `CORS_ORIGIN` | `*` | Allowed origins; comma-separated when restricted |
 | `CAPTCHA_SECRET` | random per process | HMAC secret used to protect stored answers |
+
+Set `CAPTCHA_LENGTH=4` in `.env` to generate four-digit CAPTCHAs. Values outside 4–12 or non-integer values fall back to the default of 6.
 
 For production, set a strong, private `CAPTCHA_SECRET` and restrict `CORS_ORIGIN` to the origins that need access.
 
