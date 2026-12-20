@@ -7,11 +7,12 @@ const helmet = require('helmet');
 const svgCaptcha = require('svg-captcha');
 const { rateLimit } = require('express-rate-limit');
 
-function readPositiveInt(value, fallback) {
-  const parsed = Number.parseInt(value, 10);
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+function readPositiveInt(value, fallback, min = 1, max = Number.MAX_SAFE_INTEGER) {
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= min && parsed <= max ? parsed : fallback;
 }
 
+const CAPTCHA_LENGTH = readPositiveInt(process.env.CAPTCHA_LENGTH, 6, 4, 12);
 const CAPTCHA_TTL_SECONDS = readPositiveInt(process.env.CAPTCHA_TTL_SECONDS, 180);
 const CAPTCHA_MAX_ATTEMPTS = readPositiveInt(process.env.CAPTCHA_MAX_ATTEMPTS, 5);
 const CAPTCHA_MAX_ACTIVE = readPositiveInt(process.env.CAPTCHA_MAX_ACTIVE, 10000);
@@ -111,7 +112,7 @@ function createApp() {
     try {
       const id = crypto.randomUUID();
       const captcha = svgCaptcha.create({
-        size: 6,
+        size: CAPTCHA_LENGTH,
         charPreset: '0123456789',
         noise: 2,
         color: true,
