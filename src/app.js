@@ -68,11 +68,7 @@ function createCaptchaStore() {
       records.delete(id);
       return { ok: false, reason: 'attempts_exceeded' };
     }
-    return {
-      ok: false,
-      reason: 'incorrect',
-      attemptsRemaining: CAPTCHA_MAX_ATTEMPTS - record.attempts
-    };
+    return { ok: false, reason: 'incorrect' };
   }
 
   return { add, verify };
@@ -161,8 +157,7 @@ function createApp() {
     return res.status(400).json({
       success: false,
       valid: false,
-      message: 'Incorrect CAPTCHA.',
-      attemptsRemaining: result.attemptsRemaining
+      message: 'Incorrect CAPTCHA.'
     });
   });
 
